@@ -1,0 +1,253 @@
+<Page x:Class="Arkon.UI.ManagerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Arkon"
+      MinWidth="240">
+
+  <Page.Resources>
+    <!-- Light theme defaults. ThemeService replaces these for Revit's dark theme. -->
+    <SolidColorBrush x:Key="ArkonBg" Color="#F5F6F7" />
+    <SolidColorBrush x:Key="ArkonSurface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ArkonFg" Color="#1F2328" />
+    <SolidColorBrush x:Key="ArkonMuted" Color="#5F6B76" />
+    <SolidColorBrush x:Key="ArkonBorder" Color="#D0D5DB" />
+    <SolidColorBrush x:Key="ArkonHover" Color="#E8ECF0" />
+    <SolidColorBrush x:Key="ArkonAccent" Color="#2B6CB0" />
+    <SolidColorBrush x:Key="ArkonAccentFg" Color="#FFFFFF" />
+
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource ArkonFg}" />
+      <Setter Property="Background" Value="{DynamicResource ArkonSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ArkonBorder}" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ArkonHover}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{DynamicResource ArkonAccent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ArkonAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource ArkonAccentFg}" />
+    </Style>
+
+    <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource ArkonAccent}" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource ArkonSurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource ArkonFg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ArkonBorder}" />
+      <Setter Property="CaretBrush" Value="{DynamicResource ArkonFg}" />
+      <Setter Property="Padding" Value="4,3" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource ArkonFg}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style x:Key="Muted" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ArkonMuted}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ArkonFg}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </Page.Resources>
+
+  <Grid Background="{DynamicResource ArkonBg}" TextElement.Foreground="{DynamicResource ArkonFg}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Margin="12,12,12,8">
+      <TextBlock Text="Arkon" FontSize="16" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding ActiveProfileText}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
+    </StackPanel>
+
+    <!-- Bulk actions -->
+    <WrapPanel Grid.Row="1" Margin="12,0,12,2">
+      <Button Content="Mostrar tudo" Command="{Binding ShowAllCommand}" ToolTip="Mostra todas as abas e painéis de plugins." />
+      <Button Content="Ocultar tudo" Command="{Binding HideAllCommand}" ToolTip="Oculta todas as abas e painéis de plugins. Abas nativas não são afetadas." />
+      <Button Content="Atualizar" Command="{Binding RefreshCommand}" ToolTip="Lê a ribbon de novo, por exemplo depois que um plugin criou uma aba." />
+    </WrapPanel>
+
+    <!-- Search -->
+    <Grid Grid.Row="2" Margin="12,0,12,8">
+      <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+      <TextBlock Text="Buscar aba ou painel…" IsHitTestVisible="False" Margin="8,0,0,0" VerticalAlignment="Center">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+    </Grid>
+
+    <!-- Tabs and panels -->
+    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,0,12,0">
+      <StackPanel>
+        <TextBlock Style="{StaticResource Muted}" Margin="0,8"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"
+                   Text="Nenhuma aba ou painel de plugin encontrado. Se um plugin acabou de carregar, clique em Atualizar." />
+
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Visibility="{Binding IsMatch, Converter={StaticResource BoolToVis}}"
+                      Margin="0,0,0,8" Padding="10,8"
+                      Background="{DynamicResource ArkonSurface}"
+                      BorderBrush="{DynamicResource ArkonBorder}" BorderThickness="1" CornerRadius="4">
+                <StackPanel>
+                  <CheckBox IsChecked="{Binding IsShownOnRibbon}"
+                            Visibility="{Binding CanHideTab, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Mostrar ou ocultar a aba inteira">
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap"
+                             Visibility="{Binding ShowPlainHeader, Converter={StaticResource BoolToVis}}" />
+                  <TextBlock Text="{Binding KindText}" Style="{StaticResource Muted}" Margin="20,1,0,4" />
+
+                  <ItemsControl ItemsSource="{Binding Panels}" Margin="20,0,0,0" IsEnabled="{Binding PanelsEnabled}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <CheckBox IsChecked="{Binding IsShownOnRibbon}" Margin="0,2"
+                                  Visibility="{Binding IsMatch, Converter={StaticResource BoolToVis}}">
+                          <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                        </CheckBox>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Profiles -->
+    <Border Grid.Row="4" BorderBrush="{DynamicResource ArkonBorder}" BorderThickness="0,1,0,0" Padding="12,10,12,4">
+      <StackPanel>
+        <TextBlock Text="Perfis" Style="{StaticResource SectionTitle}" />
+        <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,6"
+                   Text="Salve a combinação atual com um nome e alterne entre combinações com um clique." />
+
+        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding HasProfiles, Converter={StaticResource BoolToVis}}">
+          <ItemsControl ItemsSource="{Binding Profiles}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,0,0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding IsActive}" Value="True">
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="{DynamicResource ArkonAccent}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <Button Grid.Column="1" Content="Aplicar" Margin="6,0,0,0"
+                          Command="{Binding DataContext.ApplyProfileCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                          CommandParameter="{Binding Name}" />
+                  <Button Grid.Column="2" Content="Excluir" Margin="6,0,0,0" Style="{StaticResource LinkButton}"
+                          Command="{Binding DataContext.DeleteProfileCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                          CommandParameter="{Binding Name}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <Grid Margin="0,6,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="ProfileNameBox" Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}"
+                   MaxLength="60" Margin="0,0,6,6" KeyDown="ProfileNameBox_KeyDown" />
+          <TextBlock Text="Nome do perfil" IsHitTestVisible="False" Margin="8,0,0,6" VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=ProfileNameBox}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <Button Grid.Column="1" Content="Salvar perfil" Margin="0,0,0,6"
+                  Style="{StaticResource PrimaryButton}" Command="{Binding SaveProfileCommand}"
+                  ToolTip="Salva quais abas e painéis estão ocultos agora. Um nome já existente é atualizado." />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Status -->
+    <Grid Grid.Row="5" Margin="12,0,12,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="Abrir log" Style="{StaticResource LinkButton}" Command="{Binding OpenLogCommand}" />
+    </Grid>
+  </Grid>
+</Page>

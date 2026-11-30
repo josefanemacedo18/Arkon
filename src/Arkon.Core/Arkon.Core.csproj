@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Arkon.Core</RootNamespace>
+    <AssemblyName>Arkon.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

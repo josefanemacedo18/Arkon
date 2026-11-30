@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Arkon</Name>
+    <Assembly>Arkon\Arkon.dll</Assembly>
+    <AddInId>5df1be1d-ab26-4ee0-9d00-5dee55f627dd</AddInId>
+    <FullClassName>Arkon.App</FullClassName>
+    <VendorId>ARKN</VendorId>
+    <VendorDescription>Arkon - gerenciador de abas e painéis de plugins</VendorDescription>
+  </AddIn>
+</RevitAddIns>
