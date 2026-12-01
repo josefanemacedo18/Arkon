@@ -18,6 +18,9 @@ namespace Arkon
     {
         private readonly Dictionary<string, RevitRibbonPanel> _panels = new Dictionary<string, RevitRibbonPanel>(StringComparer.Ordinal);
 
+        // Tabs already reported as missing. Apply runs on every view switch, so each one is logged once.
+        private readonly HashSet<string> _reportedMissingTabs = new HashSet<string>(StringComparer.Ordinal);
+
         public RibbonSnapshot Discover(UIApplication uiApplication)
         {
             if (uiApplication is null) throw new ArgumentNullException(nameof(uiApplication));
@@ -158,7 +161,7 @@ namespace Arkon
             }
         }
 
-        private static void SetTabVisible(string tabName, bool visible)
+        private void SetTabVisible(string tabName, bool visible)
         {
             try
             {
@@ -168,9 +171,10 @@ namespace Arkon
                 var tab = FindTab(ribbon, tabName);
                 if (tab is null)
                 {
-                    ArkonLog.Error($"Aba {tabName} não encontrada na ribbon.");
+                    if (_reportedMissingTabs.Add(tabName)) ArkonLog.Error($"Aba {tabName} não encontrada na ribbon.");
                     return;
                 }
+                _reportedMissingTabs.Remove(tabName);
                 if (RibbonRules.IsNativeTab(tab.Id, tab.Title)) return; // Safety net: never touch native tabs.
                 if (tab.IsVisible == visible) return;
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using Arkon.Core;
@@ -54,7 +55,10 @@ namespace Arkon.UI
         public string NewProfileName
         {
             get => _newProfileName;
-            set => Set(ref _newProfileName, value ?? "");
+            set
+            {
+                if (Set(ref _newProfileName, value ?? "")) CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         public string Status
@@ -76,7 +80,10 @@ namespace Arkon.UI
             get
             {
                 var session = ArkonRuntime.Session;
-                var hiddenCount = session.Hidden.Count;
+                // Only count items on the ribbon now; keys of plugins that did not load are kept but not shown.
+                var hiddenCount = ArkonRuntime.Snapshot.Groups
+                    .SelectMany(g => g.Panels.Select(p => p.Key).Prepend(g.Key))
+                    .Count(session.IsHidden);
                 var hiddenText = hiddenCount == 0 ? "tudo visível" : $"{hiddenCount} item(ns) oculto(s)";
                 if (session.ActiveProfile is null) return "Sem perfil · " + hiddenText;
                 var modified = session.IsActiveProfileModified ? " (alterado)" : "";
@@ -93,6 +100,8 @@ namespace Arkon.UI
                 Groups.Add(new GroupViewModel(group, session.IsHidden, OnToggle));
             }
             IsEmpty = Groups.Count == 0;
+            // "Ocultar tudo" depends on the list; without this the button can stay greyed out after a scan.
+            CommandManager.InvalidateRequerySuggested();
             ApplyFilter();
             RefreshProfiles();
         }

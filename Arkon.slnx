@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/installer/">
+    <Project Path="installer/ArkonSetup/ArkonSetup.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Arkon.Core/Arkon.Core.csproj" />
     <Project Path="src/Arkon/Arkon.csproj" />

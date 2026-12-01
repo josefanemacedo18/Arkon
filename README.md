@@ -6,15 +6,33 @@ Abas nativas do Revit (Arquitetura, Estrutura, Gerenciar etc.) nunca são oculta
 
 ## Instalação
 
-Requisitos: Windows, Revit 2027 e o [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
-
 1. Feche o Revit.
-2. No PowerShell, dentro da pasta do repositório, rode `.\install.ps1`.
-3. Abra o Revit. O botão **Arkon** fica na aba **Suplementos (Add-Ins)**.
+2. Rode **`dist/ArkonSetup.exe`** e clique em **Instalar**.
+3. Abra o Revit 2027. O botão **Arkon** fica na aba **Suplementos (Add-Ins)**.
 
-Para remover: `.\install.ps1 -Uninstall`. Suas configurações ficam guardadas.
+O instalador:
+- vale só para o seu usuário do Windows e não pede administrador;
+- roda em qualquer Windows 10 ou 11, sem instalar nada antes;
+- detecta uma versão já instalada e oferece **Atualizar** ou **Reinstalar**;
+- avisa se o Revit estiver aberto e pede para fechar;
+- registra o Arkon em **Configurações > Aplicativos instalados**, de onde dá para desinstalar.
 
-O script copia `Arkon.dll` para `%APPDATA%\Autodesk\Revit\Addins\2027\Arkon\` e o manifesto `Arkon.addin` para `%APPDATA%\Autodesk\Revit\Addins\2027\`.
+Para desinstalar: em **Aplicativos instalados**, procure "Arkon para Revit 2027", ou rode o instalador de novo e clique em **Desinstalar**. Suas configurações e perfis ficam guardados em `%APPDATA%\Arkon`.
+
+Instalação sem janela (para TI ou scripts):
+
+```
+ArkonSetup.exe /silent               instala
+ArkonSetup.exe /uninstall /silent    desinstala
+```
+
+Código de saída: 0 sucesso, 1 falha, 2 Revit aberto.
+
+Arquivos instalados: `Arkon.dll` em `%APPDATA%\Autodesk\Revit\Addins\2027\Arkon\` e o manifesto `Arkon.addin` em `%APPDATA%\Autodesk\Revit\Addins\2027\`.
+
+### Instalar a partir do código
+
+Com o [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), rode `.\install.ps1` (ou `.\install.ps1 -Uninstall`).
 
 ## Uso
 
@@ -58,7 +76,9 @@ Se o arquivo de configuração estiver corrompido, o Arkon guarda uma cópia (`*
 src/Arkon.Core/         Regras, estado, perfis, persistência e log (sem dependência do Revit; testável)
 src/Arkon/              Add-in do Revit: ribbon, painel WPF, eventos (o núcleo é compilado dentro de Arkon.dll)
 tests/Arkon.Core.Tests/ Testes do núcleo (xUnit)
-install.ps1             Compila e instala no Revit 2027
+installer/ArkonSetup/   Instalador (.NET Framework 4.8, Windows Forms); embute Arkon.dll e Arkon.addin
+dist/ArkonSetup.exe     Instalador pronto
+install.ps1             Compila e instala direto, para desenvolvimento
 ```
 
 ## Desenvolvimento
@@ -67,5 +87,7 @@ install.ps1             Compila e instala no Revit 2027
 dotnet build Arkon.slnx -c Release
 dotnet test tests/Arkon.Core.Tests
 ```
+
+O build gera o instalador em `installer/ArkonSetup/bin/Release/ArkonSetup.exe`. Copie-o para `dist/` ao publicar uma versão. A versão fica em `Directory.Build.props`.
 
 O projeto compila também fora do Windows (útil para CI), mas só roda dentro do Revit no Windows.

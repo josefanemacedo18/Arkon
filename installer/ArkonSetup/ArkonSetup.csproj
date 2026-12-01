@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ArkonSetup.exe: a single-file installer for Arkon.
+    It targets .NET Framework 4.8, which ships with Windows 10 and 11, so it runs with nothing else installed.
+    Arkon.dll and Arkon.addin are embedded in the exe.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ArkonSetup</AssemblyName>
+    <RootNamespace>ArkonSetup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Instalador do Arkon</AssemblyTitle>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <!-- Build the plugin first, then embed its output. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Arkon\Arkon.csproj"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true"
+                      Private="false" />
+    <EmbeddedResource Include="..\..\src\Arkon\bin\$(Configuration)\Arkon.dll" LogicalName="Payload.Arkon.dll" />
+    <EmbeddedResource Include="..\..\src\Arkon\Arkon.addin" LogicalName="Payload.Arkon.addin" />
+  </ItemGroup>
+
+</Project>

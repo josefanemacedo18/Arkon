@@ -13,6 +13,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
 
+  <!-- The installer's file logic is platform-neutral, so it is tested here too. -->
+  <ItemGroup>
+    <Compile Include="..\..\installer\ArkonSetup\InstallerEngine.cs" Link="Installer\InstallerEngine.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Arkon.Core\Arkon.Core.csproj" />
   </ItemGroup>
